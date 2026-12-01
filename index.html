@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="カラオケ超分析88" />
-  <title>カラオケ超分析88 v12.7</title>
+  <title>カラオケ超分析88 v12.8</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -22,6 +22,7 @@
       --joy: #3b82f6;
       --success: #22c55e;
       --warn: #f59e0b;
+      --danger: #ef4444;
       --gold: #fde047;
       --purple: #a855f7;
       --border: #233252;
@@ -58,10 +59,17 @@
 
     .sync-status-bar {
       background: rgba(34, 197, 94, 0.10); border: 1px solid rgba(34, 197, 94, 0.35);
-      border-radius: 10px; padding: 7px 10px; margin-bottom: 10px; font-size: 0.74rem;
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.74rem;
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       color: #bbf7d0;
     }
+    .sync-status-bar.alert-empty {
+      background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.55); color: #fecaca;
+    }
+    .sync-status-bar.alert-unsynced {
+      background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.55); color: #fde68a;
+    }
+    .sync-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .multi-paste-zone {
       background: linear-gradient(145deg, rgba(56, 189, 248, 0.10), rgba(168, 85, 247, 0.06));
@@ -284,6 +292,35 @@
     }
     .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
 
+    /* 誤上書き防止・読み込み案内モーダル */
+    .guard-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 16, 0.84); backdrop-filter: blur(4px);
+      z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .guard-modal-backdrop.active { display: flex; }
+    .guard-modal {
+      width: 100%; max-width: 460px; background: var(--card);
+      border: 1px solid rgba(245, 158, 11, 0.65); border-radius: 16px; padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .guard-modal.danger { border-color: rgba(239, 68, 68, 0.8); }
+    .guard-modal-title { font-size: 1rem; font-weight: 800; color: #fde68a; margin-bottom: 8px; }
+    .guard-modal.danger .guard-modal-title { color: #fca5a5; }
+    .guard-modal-text { font-size: 0.82rem; color: #e2e8f0; line-height: 1.6; margin-bottom: 14px; }
+    .guard-modal-actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn-guard-primary {
+      width: 100%; background: var(--accent); color: #082f49; border: none; padding: 11px 12px;
+      border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; text-align: center; display: block;
+    }
+    .btn-guard-warn {
+      width: 100%; background: var(--warn); color: #1f1300; border: none; padding: 10px 12px;
+      border-radius: 10px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+    }
+    .btn-guard-ghost {
+      width: 100%; background: var(--card-sub); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: rgba(7, 11, 20, 0.96);
       border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
@@ -300,9 +337,18 @@
 <body>
 
 <header>
-  <h1>🎤 カラオケ超分析88 <span style="font-size:0.72rem; color:var(--purple);">v12.7</span></h1>
+  <h1>🎤 カラオケ超分析88 <span style="font-size:0.72rem; color:var(--purple);">v12.8</span></h1>
   <span class="badge-90" id="header-90-count">素点90+達成: 0曲</span>
 </header>
+
+<!-- 誤上書き防止・データ読み込み注意モーダル -->
+<div id="guard-modal-backdrop" class="guard-modal-backdrop" role="dialog" aria-modal="true">
+  <div id="guard-modal-box" class="guard-modal">
+    <div id="guard-modal-title" class="guard-modal-title">⚠️ データ読み込み・上書き注意</div>
+    <div id="guard-modal-text" class="guard-modal-text"></div>
+    <div id="guard-modal-actions" class="guard-modal-actions"></div>
+  </div>
+</div>
 
 <main>
   <!-- ==================== 1. 記録・編集 ==================== -->
@@ -312,9 +358,15 @@
       <button type="button" class="btn-sub" onclick="cancelEditScore()">新規に戻す</button>
     </div>
 
-    <div class="sync-status-bar">
+    <div id="sync-status-bar" class="sync-status-bar">
       <span id="shortcut-sync-indicator">📲 JSON自動上書き連携: ON</span>
-      <button type="button" class="compat-mini-btn" onclick="runIosShortcutSave(true)">今すぐJSON上書き送信</button>
+      <div class="sync-actions">
+        <label class="compat-mini-btn" style="cursor:pointer; margin:0; color:#bae6fd; border-color:rgba(56,189,248,0.5);">
+          📥 txt/json読込
+          <input type="file" accept=".txt,.json,text/plain,application/json,*/*" style="display:none;" onchange="importJSON(event)" />
+        </label>
+        <button type="button" class="compat-mini-btn" onclick="handleManualShortcutSave()">今すぐJSON上書き送信</button>
+      </div>
     </div>
 
     <div class="card">
@@ -730,7 +782,7 @@
     <div class="card">
       <div class="card-title">📲 iOSショートカット ＆ PC直接JSON上書き設定</div>
       <p style="font-size:0.77rem; color:#cbd5e1; margin-bottom:10px; line-height:1.5;">
-        iPhoneでは指定したiOSショートカット経由でiCloud Driveの単一JSON（<code>karaoke_data.json</code>）へ自動上書きします。Windows PC（Edge）では下の「PC用JSONファイル紐付け」を押して同じファイルを1回選べば直接上書きできます。
+        iPhoneでは指定したiOSショートカット経由でiCloud Driveへ保存します（保存ファイルが <code>.txt</code> になってもそのまま読み込めます）。キャッシュ消去後に0件のまま保存して過去履歴が消える事故を防ぐガードモーダルも有効です。
       </p>
 
       <label class="check-row">
@@ -744,17 +796,17 @@
       </div>
 
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <button type="button" class="btn-sub" onclick="runIosShortcutSave(true)">📲 ショートカットへ手動送信テスト</button>
+        <button type="button" class="btn-sub" onclick="handleManualShortcutSave()">📲 ショートカットへ手動送信テスト</button>
         <button type="button" class="btn-sub" onclick="linkPcJsonFile()">💻 PC用JSONファイル紐付け（Edge等）</button>
       </div>
       <div id="pc-file-status" style="font-size:0.75rem; color:var(--accent); margin-bottom:12px;"></div>
 
-      <div class="card-title" style="margin-top:8px;">手動バックアップ / 復元（キャッシュ消去時の復帰用）</div>
+      <div class="card-title" style="margin-top:8px;">手動バックアップ / 復元（.txt / .json 両対応）</div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button type="button" class="btn-sub" onclick="exportJSON()">📥 JSON手動ダウンロード</button>
         <label class="btn-sub" style="display:inline-block; margin:0;">
-          📤 JSON復元（読み込み）
-          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+          📤 txt / json 復元（読み込み）
+          <input type="file" accept=".txt,.json,text/plain,application/json,*/*" style="display:none;" onchange="importJSON(event)" />
         </label>
       </div>
     </div>
@@ -838,7 +890,8 @@
 
   let shortcutConfig = {
     autoSync: true,
-    shortcutName: 'カラオケJSON保存'
+    shortcutName: 'カラオケJSON保存',
+    hasUnsyncedChanges: false
   };
 
   let pcFileHandle = null;
@@ -853,10 +906,67 @@
     longStar: 0
   };
   let growthChartInstance = null;
+  let startupEmptyModalShown = false;
 
   function isIOSDevice() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  // --- 注意モーダル制御 ---
+  function openGuardModal({ title, htmlBody, danger = false, actions = [] }) {
+    const backdrop = document.getElementById('guard-modal-backdrop');
+    const box = document.getElementById('guard-modal-box');
+    const titleEl = document.getElementById('guard-modal-title');
+    const textEl = document.getElementById('guard-modal-text');
+    const actionsEl = document.getElementById('guard-modal-actions');
+
+    box.classList.toggle('danger', danger);
+    titleEl.textContent = title;
+    textEl.innerHTML = htmlBody;
+    actionsEl.innerHTML = '';
+
+    actions.forEach(act => {
+      if (act.type === 'file') {
+        const lbl = document.createElement('label');
+        lbl.className = act.className || 'btn-guard-primary';
+        lbl.style.cursor = 'pointer';
+        lbl.innerHTML = `${act.label}<input type="file" accept=".txt,.json,text/plain,application/json,*/*" style="display:none;" onchange="importJSON(event); closeGuardModal();" />`;
+        actionsEl.appendChild(lbl);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = act.className || 'btn-guard-ghost';
+        btn.textContent = act.label;
+        btn.onclick = () => {
+          closeGuardModal();
+          if (act.onClick) act.onClick();
+        };
+        actionsEl.appendChild(btn);
+      }
+    });
+
+    backdrop.classList.add('active');
+  }
+
+  function closeGuardModal() {
+    document.getElementById('guard-modal-backdrop').classList.remove('active');
+  }
+
+  function checkEmptyCacheOnStartup() {
+    if (startupEmptyModalShown) return;
+    if (appData.scores.length === 0) {
+      startupEmptyModalShown = true;
+      openGuardModal({
+        title: '🚨 採点履歴が0件です（キャッシュ消去の可能性）',
+        danger: true,
+        htmlBody: `ブラウザのキャッシュが消えて履歴が0件になっています。<br>この状態で保存・上書きすると、<b>過去の全履歴が消えた状態の新しいデータだけで上書きされる危険</b>があります。<br><br>まずは保存済みの <code>.txt</code> または <code>.json</code> を読み込んでください。`,
+        actions: [
+          { type: 'file', label: '📥 保存済み .txt / .json を今すぐ読み込む', className: 'btn-guard-primary' },
+          { label: '新規データとしてこのまま使う', className: 'btn-guard-ghost' }
+        ]
+      });
+    }
   }
 
   function loadShortcutConfig() {
@@ -882,25 +992,64 @@
 
   function updateSyncStatusBanner(extraNote = '') {
     const el = document.getElementById('shortcut-sync-indicator');
-    if (!el) return;
+    const bar = document.getElementById('sync-status-bar');
+    if (!el || !bar) return;
+
+    bar.classList.remove('alert-empty', 'alert-unsynced');
+
+    if (appData.scores.length === 0) {
+      bar.classList.add('alert-empty');
+      el.textContent = '⚠️ 履歴0件（上書き注意：先にtxt/json読込推奨）';
+      return;
+    }
+
     if (pcFileHandle) {
       el.textContent = `💻 PC直接JSON上書き中: ${pcFileHandle.name}${extraNote ? ' (' + extraNote + ')' : ''}`;
       return;
     }
+
+    if (shortcutConfig.hasUnsyncedChanges) {
+      bar.classList.add('alert-unsynced');
+      el.textContent = `⏳ 未送信の更新あり（${shortcutConfig.shortcutName}）`;
+      return;
+    }
+
     const status = shortcutConfig.autoSync
       ? `📲 iOSショートカット自動上書き: ON（${shortcutConfig.shortcutName}）`
-      : '📲 iOSショートカット自動上書き: OFF';
+      : `📲 iOSショートカット手動送信モード（${shortcutConfig.shortcutName}）`;
     el.textContent = extraNote ? `${status} ｜ ${extraNote}` : status;
   }
 
-  function runIosShortcutSave(manualTrigger = false) {
+  function handleManualShortcutSave() {
+    if (appData.scores.length === 0) {
+      openGuardModal({
+        title: '🛑 履歴0件のまま上書きしようとしています',
+        danger: true,
+        htmlBody: `現在、採点履歴が <b>0件</b> です。<br>このままJSON上書き送信を実行すると、iCloud Drive上の過去データが <b>0件の状態に上書きされて消える</b> 恐れがあります。<br><br>先に既存の <code>.txt</code> / <code>.json</code> を読み込んでください。`,
+        actions: [
+          { type: 'file', label: '📥 先に .txt / .json を読み込む', className: 'btn-guard-primary' },
+          { label: 'それでも0件のまま上書き送信する', className: 'btn-guard-warn', onClick: () => executeShortcutSave(true) },
+          { label: 'キャンセル', className: 'btn-guard-ghost' }
+        ]
+      });
+      return;
+    }
+    executeShortcutSave(true);
+  }
+
+  function executeShortcutSave(manualTrigger = false) {
     const name = (shortcutConfig.shortcutName || 'カラオケJSON保存').trim();
     const jsonStr = JSON.stringify(appData, null, 2);
     const url = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(jsonStr)}`;
 
+    shortcutConfig.hasUnsyncedChanges = false;
+    localStorage.setItem(SHORTCUT_CFG_KEY, JSON.stringify(shortcutConfig));
+
     if (manualTrigger || isIOSDevice()) {
       updateSyncStatusBanner('ショートカット送信実行');
       window.location.href = url;
+    } else {
+      updateSyncStatusBanner('送信完了');
     }
   }
 
@@ -911,7 +1060,7 @@
     }
     try {
       const [handle] = await window.showOpenFilePicker({
-        types: [{ description: 'JSONファイル', accept: { 'application/json': ['.json'] } }],
+        types: [{ description: 'JSON / テキストファイル', accept: { 'application/json': ['.json'], 'text/plain': ['.txt'] } }],
         multiple: false
       });
       pcFileHandle = handle;
@@ -943,6 +1092,8 @@
       const writable = await pcFileHandle.createWritable();
       await writable.write(JSON.stringify(appData, null, 2));
       await writable.close();
+      shortcutConfig.hasUnsyncedChanges = false;
+      localStorage.setItem(SHORTCUT_CFG_KEY, JSON.stringify(shortcutConfig));
       updateSyncStatusBanner('PCファイル上書き完了');
     } catch (err) {
       console.error('PC JSON write failed:', err);
@@ -1099,18 +1250,22 @@
     renderCompatChips('record-compat-grid', recordCompatSelected, 'toggleRecordCompat');
     renderCompatChips('master-compat-grid', masterCompatSelected, 'toggleMasterCompat');
     refreshAllUI();
+    checkEmptyCacheOnStartup();
   }
 
   function persist(triggerExternal = true) {
     appData.updatedAt = Date.now();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    shortcutConfig.hasUnsyncedChanges = true;
+    localStorage.setItem(SHORTCUT_CFG_KEY, JSON.stringify(shortcutConfig));
+    updateSyncStatusBanner();
 
     if (!triggerExternal) return;
 
     if (pcFileHandle) {
       writeToPcJsonFile();
     } else if (shortcutConfig.autoSync && isIOSDevice()) {
-      setTimeout(() => runIosShortcutSave(false), 120);
+      setTimeout(() => executeShortcutSave(false), 120);
     }
   }
 
@@ -1653,6 +1808,8 @@
 
   function saveScore(e) {
     e.preventDefault();
+    const wasEmptyBeforeSave = appData.scores.length === 0 && editingScoreId === null;
+
     const title = document.getElementById('song-title').value.trim();
     const artist = document.getElementById('song-artist').value.trim();
     const role = document.getElementById('song-role').value;
@@ -1736,6 +1893,24 @@
     specialState = { rhythmIdx: 2, stabilityLevel: 5, vibStar: 0, longStar: 0 };
     syncSpecialUI();
     refreshAllUI();
+
+    if (wasEmptyBeforeSave && shortcutConfig.autoSync && isIOSDevice()) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      shortcutConfig.hasUnsyncedChanges = true;
+      localStorage.setItem(SHORTCUT_CFG_KEY, JSON.stringify(shortcutConfig));
+      updateSyncStatusBanner();
+      openGuardModal({
+        title: '⚠️ キャッシュ消去後の1件目保存です',
+        danger: true,
+        htmlBody: `直前まで履歴が <b>0件</b> でした。<br>このまま自動でJSONを上書きすると、<b>過去の履歴が消えた「この1件だけ」のJSONになる</b> 危険があります。<br><br>まず既存の <code>.txt</code> / <code>.json</code> を読み込んで合流させるか、確認してから上書きしてください。`,
+        actions: [
+          { type: 'file', label: '📥 既存の .txt / .json を読み込む', className: 'btn-guard-primary' },
+          { label: '今すぐショートカットで上書き送信する', className: 'btn-guard-warn', onClick: () => executeShortcutSave(true) },
+          { label: 'あとで手動送信する（ローカルには保存済）', className: 'btn-guard-ghost' }
+        ]
+      });
+      return;
+    }
 
     persist(true);
   }
@@ -2317,20 +2492,32 @@
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(reader.result);
-        if (parsed.scores && Array.isArray(parsed.scores)) {
-          appData = { ...appData, ...parsed };
+        const rawText = String(reader.result || '').replace(/^\uFEFF/, '').trim();
+        const parsed = JSON.parse(rawText);
+        if (parsed && Array.isArray(parsed.scores)) {
+          appData = {
+            ...appData,
+            ...parsed,
+            scores: parsed.scores,
+            songMasters: Array.isArray(parsed.songMasters) ? parsed.songMasters : appData.songMasters,
+            routines: Array.isArray(parsed.routines) ? parsed.routines : appData.routines,
+            updatedAt: parsed.updatedAt || Date.now()
+          };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          shortcutConfig.hasUnsyncedChanges = false;
+          localStorage.setItem(SHORTCUT_CFG_KEY, JSON.stringify(shortcutConfig));
           refreshAllUI();
-          alert('JSONバックアップを復元しました！');
+          alert(`「${file.name}」から ${appData.scores.length}件 の記録を復元しました！`);
         } else {
-          alert('不正なJSONフォーマットです。');
+          alert('採点データ（scores配列）が見つかりませんでした。中身がJSON形式か確認してください。');
         }
       } catch (err) {
-        alert('読み込みに失敗しました: ' + err.message);
+        alert('読み込みに失敗しました（JSON形式として解析できません）: ' + err.message);
+      } finally {
+        e.target.value = '';
       }
     };
-    reader.readAsText(file);
+    reader.readAsText(file, 'utf-8');
   }
 
   function refreshAllUI() {
@@ -2356,6 +2543,7 @@
     if (titles.includes(prevSelected)) crossSelect.value = prevSelected;
     else if (titles.includes('キミの冒険')) crossSelect.value = 'キミの冒険';
 
+    updateSyncStatusBanner();
     renderHistory();
     renderSongMasters();
     renderRoutines();
