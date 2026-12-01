@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="カラオケ超分析88" />
-  <title>カラオケ超分析88 v10</title>
+  <title>カラオケ超分析88 v12.5</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -56,20 +56,44 @@
     }
     .edit-banner.active { display: flex; }
 
-    .paste-zone {
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.08));
-      border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 12px; padding: 11px; margin-bottom: 12px;
+    /* 4機種別OCR読み込みゾーン */
+    .multi-paste-zone {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.10), rgba(168, 85, 247, 0.06));
+      border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 12px; padding: 11px; margin-bottom: 12px;
     }
-    .btn-paste {
-      width: 100%; background: var(--accent); color: #082f49; border: none; padding: 10px 12px;
-      border-radius: 9px; font-weight: 800; font-size: 0.86rem; cursor: pointer; margin-bottom: 7px;
+    .multi-paste-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 8px; font-size: 0.78rem; font-weight: 800; color: #bae6fd;
+    }
+    .ocr-slot-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) {
+      .ocr-slot-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .ocr-slot {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 9px;
+    }
+    .ocr-slot-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px;
+    }
+    .ocr-slot-badge {
+      font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+    }
+    .badge-dxg { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .badge-joy { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
+    .badge-ai { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; border: 1px solid rgba(236, 72, 153, 0.45); }
+    .badge-heart { background: rgba(244, 63, 94, 0.22); color: #fecdd3; border: 1px solid rgba(244, 63, 94, 0.5); }
+
+    .btn-slot-paste {
+      background: var(--card-sub); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 3px 8px; border-radius: 7px; font-size: 0.7rem; font-weight: 800; cursor: pointer;
     }
     textarea {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      border-radius: 8px; padding: 8px 10px; font-size: 0.82rem; resize: vertical; outline: none;
+      width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 7px 9px; font-size: 0.78rem; resize: vertical; outline: none;
     }
     textarea:focus, input:focus, select:focus { border-color: var(--accent); }
-    .parse-msg { font-size: 0.75rem; color: #7dd3fc; margin-top: 5px; font-weight: 600; }
+    .slot-status { font-size: 0.68rem; color: var(--muted); margin-top: 4px; }
+    .parse-msg { font-size: 0.76rem; color: #7dd3fc; margin-top: 8px; font-weight: 700; }
 
     .quick-songs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
     .song-chip {
@@ -96,7 +120,6 @@
       padding: 8px 10px; border-radius: 8px; font-size: 0.88rem; outline: none;
     }
 
-    /* 対応機種 複数セレクトタグボックス */
     .compat-picker-box {
       background: var(--card-sub); border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 10px; padding: 9px 10px;
@@ -121,25 +144,48 @@
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
 
-    /* 特殊表示（リズム・安定性・★0.5刻み・音域◯〜◯） */
     .special-sub {
-      background: var(--card-sub); border: 1px solid var(--border); border-radius: 9px;
-      padding: 9px; margin-top: 8px; margin-bottom: 8px;
+      background: var(--card-sub); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-top: 8px; margin-bottom: 8px;
     }
-    .special-sub-title { font-size: 0.74rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
-    .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
-    .seg-btn {
-      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 4px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
-    }
-    .seg-btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #e0f2fe; }
+    .special-sub-title { font-size: 0.75rem; font-weight: 800; color: var(--accent); margin-bottom: 7px; }
 
-    .star-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
-    .star-btn {
-      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 2px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    .dmm-meter-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #050811; border: 1px solid #1e293b; border-radius: 8px; padding: 7px 8px; margin-bottom: 9px;
     }
-    .star-btn.active { background: rgba(236, 72, 153, 0.24); border-color: #f472b6; color: #fbcfe8; }
+    .dmm-end-label { font-size: 0.68rem; color: #cbd5e1; font-weight: 700; white-space: nowrap; }
+    .rhythm-blocks { display: flex; gap: 4px; align-items: center; }
+    .rhythm-block {
+      width: 24px; height: 22px; border-radius: 4px; background: #1e293b; border: 1px solid #334155;
+      color: #94a3b8; font-size: 0.72rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .rhythm-block.active {
+      background: linear-gradient(180deg, #fb923c, #ea580c); border-color: #fdba74; color: #fff;
+    }
+    .rhythm-block.center.active {
+      background: linear-gradient(180deg, #fde047, #f59e0b); border-color: #fef08a; color: #1e293b;
+    }
+
+    .stab-blocks { display: flex; gap: 3px; align-items: flex-end; height: 24px; }
+    .stab-block {
+      width: 14px; border-radius: 3px; background: #1e293b; border: 1px solid #334155; cursor: pointer;
+    }
+    .stab-block.active {
+      background: linear-gradient(180deg, #fb923c, #ea580c); border-color: #fdba74;
+    }
+
+    .star-bar-wrap {
+      display: flex; align-items: stretch; background: #050811; border: 1px solid #1e293b;
+      border-radius: 8px; overflow: hidden; margin-bottom: 9px;
+    }
+    .star-bar-seg {
+      flex: 1; padding: 7px 2px; background: transparent; border: none; border-right: 1px solid #1a253a;
+      color: #64748b; font-size: 0.66rem; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .star-bar-seg:last-child { border-right: none; }
+    .star-bar-seg.filled { background: rgba(236, 72, 153, 0.25); color: #fbcfe8; }
+    .star-bar-seg.selected-exact { background: #ec4899; color: #ffffff; }
 
     .range-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
     .range-tilde { font-weight: 800; color: var(--accent); text-align: center; }
@@ -201,10 +247,7 @@
       background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(56, 189, 248, 0.08));
       border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px;
     }
-    .bridge-head { font-size: 0.82rem; font-weight: 800; color: var(--accent); margin-bottom: 5px; }
     .bridge-body { font-size: 0.78rem; color: #e2e8f0; line-height: 1.55; }
-    .bridge-list { padding-left: 16px; margin-top: 4px; }
-    .bridge-list li { margin-bottom: 3px; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .kpi-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px; text-align: center; }
@@ -226,8 +269,8 @@
     .detail-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
     .pill { background: var(--bg); border: 1px solid var(--border); font-size: 0.68rem; padding: 2px 6px; border-radius: 6px; color: #cbd5e1; }
     .pill.warn { border-color: var(--warn); color: #fcd34d; }
-    .pill.setlist { border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe; }
-    .pill.compat { border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+    .pill.time-tag { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; font-weight: 700; }
+    .pill.compat { border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe; }
 
     .check-row {
       display: flex; align-items: center; gap: 10px; padding: 9px; background: var(--bg);
@@ -251,7 +294,7 @@
 <body>
 
 <header>
-  <h1>🎤 カラオケ超分析88 <span style="font-size:0.72rem; color:var(--purple);">v10</span></h1>
+  <h1>🎤 カラオケ超分析88 <span style="font-size:0.72rem; color:var(--purple);">v12.5</span></h1>
   <span class="badge-90" id="header-90-count">素点90+達成: 0曲</span>
 </header>
 
@@ -269,9 +312,51 @@
         <span id="preset-hint" style="font-size:0.74rem; color:var(--accent);"></span>
       </div>
 
-      <div class="paste-zone">
-        <button type="button" class="btn-paste" onclick="pasteFromClipboard()">📋 コピーしたOCR結果を貼り付け（複数枚合体OK）</button>
-        <textarea id="ocr-paste-area" rows="2" placeholder="カラオケ OBRでコピーしたテキストを貼り付け（2枚目は後ろに改行して追記可）" oninput="parseKaraokeText(this.value)"></textarea>
+      <!-- 4機種別 専用OCR読み込みエリア -->
+      <div class="multi-paste-zone">
+        <div class="multi-paste-head">
+          <span>📥 機種別OCR読み込み欄（各機種の枠へそのままペースト）</span>
+          <button type="button" class="compat-mini-btn" onclick="clearAllOcrSlots()">4枠すべてクリア</button>
+        </div>
+
+        <div class="ocr-slot-grid">
+          <div class="ocr-slot">
+            <div class="ocr-slot-top">
+              <span class="ocr-slot-badge badge-dxg">DAM 精密採点DX-G</span>
+              <button type="button" class="btn-slot-paste" onclick="pasteToSlot('DAM_DXG')">📋 貼付</button>
+            </div>
+            <textarea id="ocr-slot-DAM_DXG" rows="2" placeholder="DX-GのOCRテキストをここに貼付" oninput="parseByMachineSlot('DAM_DXG', this.value)"></textarea>
+            <div id="ocr-status-DAM_DXG" class="slot-status">DX-Gパーサー稼働中</div>
+          </div>
+
+          <div class="ocr-slot">
+            <div class="ocr-slot-top">
+              <span class="ocr-slot-badge badge-joy">JOYSOUND</span>
+              <button type="button" class="btn-slot-paste" onclick="pasteToSlot('JOYSOUND')">📋 貼付</button>
+            </div>
+            <textarea id="ocr-slot-JOYSOUND" rows="2" placeholder="JOYSOUNDのOCRテキストをここに貼付" oninput="parseByMachineSlot('JOYSOUND', this.value)"></textarea>
+            <div id="ocr-status-JOYSOUND" class="slot-status">JOYSOUND専用枠（調整待ち・共通抽出対応）</div>
+          </div>
+
+          <div class="ocr-slot">
+            <div class="ocr-slot-top">
+              <span class="ocr-slot-badge badge-ai">DAM 精密採点Ai</span>
+              <button type="button" class="btn-slot-paste" onclick="pasteToSlot('DAM_AI')">📋 貼付</button>
+            </div>
+            <textarea id="ocr-slot-DAM_AI" rows="2" placeholder="精密採点AiのOCRテキストをここに貼付" oninput="parseByMachineSlot('DAM_AI', this.value)"></textarea>
+            <div id="ocr-status-DAM_AI" class="slot-status">精密採点Ai専用枠（調整待ち・共通抽出対応）</div>
+          </div>
+
+          <div class="ocr-slot">
+            <div class="ocr-slot-top">
+              <span class="ocr-slot-badge badge-heart">DAM 精密採点Ai Heart</span>
+              <button type="button" class="btn-slot-paste" onclick="pasteToSlot('DAM_HEART')">📋 貼付</button>
+            </div>
+            <textarea id="ocr-slot-DAM_HEART" rows="2" placeholder="精密採点Ai HeartのOCRテキストをここに貼付" oninput="parseByMachineSlot('DAM_HEART', this.value)"></textarea>
+            <div id="ocr-status-DAM_HEART" class="slot-status">精密採点Ai Heart専用枠（調整待ち・共通抽出対応）</div>
+          </div>
+        </div>
+
         <div id="parse-msg" class="parse-msg"></div>
       </div>
 
@@ -292,7 +377,6 @@
             <datalist id="song-datalist"></datalist>
           </div>
 
-          <!-- 対応機種 複数セレクトタグ（記録画面） -->
           <div class="form-group full">
             <div class="compat-picker-box">
               <div class="compat-picker-head">
@@ -308,12 +392,12 @@
 
           <div class="form-group">
             <label>総合得点</label>
-            <input type="number" id="score-val" step="0.001" min="0" max="100" placeholder="91.588" required oninput="updateLiveStats()" />
+            <input type="number" id="score-val" step="0.001" min="0" max="100" placeholder="89.632" required oninput="updateLiveStats()" />
           </div>
 
           <div class="form-group">
             <label>ボーナス加算点</label>
-            <input type="number" id="bonus-val" step="0.001" min="0" max="20" placeholder="1.821" oninput="updateLiveStats()" />
+            <input type="number" id="bonus-val" step="0.001" min="0" max="20" placeholder="1.909" oninput="updateLiveStats()" />
           </div>
 
           <div class="form-group">
@@ -333,7 +417,7 @@
 
           <div class="form-group">
             <label>音程正確率 (%)</label>
-            <input type="number" id="pitch-acc" step="0.1" min="0" max="100" placeholder="88" />
+            <input type="number" id="pitch-acc" step="0.1" min="0" max="100" placeholder="78" />
           </div>
         </div>
 
@@ -342,15 +426,14 @@
           <span>前回比: --</span>
         </div>
 
-        <!-- 機種別の詳細・技法（個別入力） -->
         <div class="form-grid">
           <div class="form-group">
             <label>表現力 (点)</label>
-            <input type="number" id="exp-score" min="0" max="100" placeholder="88" />
+            <input type="number" id="exp-score" min="0" max="100" placeholder="89" />
           </div>
           <div class="form-group">
             <label>抑揚 (点)</label>
-            <input type="number" id="intonation-score" min="0" max="100" placeholder="80" />
+            <input type="number" id="intonation-score" min="0" max="100" placeholder="73" />
           </div>
 
           <div class="form-group" id="group-stability-num" style="display:none;">
@@ -365,15 +448,15 @@
 
           <div class="form-group">
             <label>しゃくり (回)</label>
-            <input type="number" id="tech-shakuri" min="0" max="200" placeholder="0" />
+            <input type="number" id="tech-shakuri" min="0" max="200" placeholder="3" />
           </div>
           <div class="form-group">
             <label>フォール (回)</label>
-            <input type="number" id="tech-fall" min="0" max="200" placeholder="0" />
+            <input type="number" id="tech-fall" min="0" max="200" placeholder="2" />
           </div>
           <div class="form-group">
             <label>こぶし (回)</label>
-            <input type="number" id="tech-kobushi" min="0" max="200" placeholder="0" />
+            <input type="number" id="tech-kobushi" min="0" max="200" placeholder="17" />
           </div>
 
           <div class="form-group" id="group-accent" style="display:none;">
@@ -387,53 +470,59 @@
 
           <div class="form-group">
             <label>ビブラート回数</label>
-            <input type="number" id="vib-count" min="0" max="300" placeholder="16" />
+            <input type="number" id="vib-count" min="0" max="300" placeholder="26" />
           </div>
           <div class="form-group">
             <label>ビブラート合計秒数</label>
-            <input type="text" id="vib-sec" placeholder="10秒" />
+            <input type="text" id="vib-sec" placeholder="13秒" />
           </div>
           <div class="form-group">
             <label>ビブラートタイプ</label>
-            <input type="text" id="vib-type" placeholder="B-1 / ボックス形 B-2" />
+            <input type="text" id="vib-type" placeholder="B-1" />
           </div>
           <div class="form-group">
             <label>ボーナス名メモ</label>
-            <input type="text" id="bonus-label" placeholder="表現力ボーナス / ハートボーナス" />
+            <input type="text" id="bonus-label" placeholder="表現力ボーナス" />
           </div>
           <div class="form-group full">
             <label>アーティスト</label>
-            <input type="text" id="song-artist" placeholder="アーティスト名" />
+            <input type="text" id="song-artist" placeholder="岡崎体育" />
           </div>
         </div>
 
-        <!-- ▶ ＋ の中：★評価、リズム、安定性、声域(◯〜◯)、分析レポート、メモ -->
-        <details class="extra-box" id="detail-accordion">
-          <summary>＋ ★評価・リズム・安定性・声域(◯〜◯)・分析レポート・メモ</summary>
+        <details class="extra-box" id="detail-accordion" open>
+          <summary>＋ ★評価バー・リズム/安定性メーター・音域(◯〜◯)・時刻・レポート・メモ</summary>
 
           <div class="special-sub">
-            <div class="special-sub-title" id="star-mode-label">ビブラート / ロングトーン 上手さ ★評価（DX-G: 0.5刻み）</div>
-            <label>ビブラートの上手さ</label>
-            <div class="star-grid" id="vib-star-grid"></div>
+            <div class="special-sub-title" id="star-mode-label">★評価バー（タップ選択・0.5刻み）</div>
+            <label>ビブラートの上手さ：<b id="vib-star-readout" style="color:#f9a8d4;">未設定</b></label>
+            <div class="star-bar-wrap" id="vib-star-bar"></div>
 
-            <label>ロングトーンの上手さ</label>
-            <div class="star-grid" id="long-star-grid"></div>
+            <label>ロングトーンの上手さ：<b id="long-star-readout" style="color:#f9a8d4;">未設定</b></label>
+            <div class="star-bar-wrap" id="long-star-bar"></div>
           </div>
 
           <div class="special-sub">
-            <div class="special-sub-title">リズム傾向・安定性（デンモク/JOYSOUND操作感）</div>
-            <label>リズム（タメ 〜 走り）</label>
-            <div class="seg-row" id="rhythm-seg">
-              <button type="button" class="seg-btn" data-val="タメ寄り" onclick="setSeg('rhythm', 'タメ寄り', this)">◀ タメ寄り</button>
-              <button type="button" class="seg-btn active" data-val="バランス" onclick="setSeg('rhythm', 'バランス', this)">★ / ちょうど</button>
-              <button type="button" class="seg-btn" data-val="走り寄り" onclick="setSeg('rhythm', '走り寄り', this)">走り寄り ▶</button>
+            <div class="special-sub-title">リズム・安定性（デンモク画面風メーター）</div>
+
+            <label>リズム：<b id="rhythm-readout" style="color:var(--gold);">★ / ちょうど</b></label>
+            <div class="dmm-meter-row">
+              <span class="dmm-end-label">タメ</span>
+              <div class="rhythm-blocks" id="rhythm-meter">
+                <button type="button" class="rhythm-block" data-idx="0" onclick="setRhythmBlock(0)">◀</button>
+                <button type="button" class="rhythm-block" data-idx="1" onclick="setRhythmBlock(1)">・</button>
+                <button type="button" class="rhythm-block center active" data-idx="2" onclick="setRhythmBlock(2)">★</button>
+                <button type="button" class="rhythm-block" data-idx="3" onclick="setRhythmBlock(3)">・</button>
+                <button type="button" class="rhythm-block" data-idx="4" onclick="setRhythmBlock(4)">▶</button>
+              </div>
+              <span class="dmm-end-label">走り</span>
             </div>
 
-            <label>安定性（震えがち 〜 まっすぐ）</label>
-            <div class="seg-row" id="stability-seg">
-              <button type="button" class="seg-btn" data-val="震えがち寄り" onclick="setSeg('stabilityMood', '震えがち寄り', this)">◀ 震えがち</button>
-              <button type="button" class="seg-btn active" data-val="中間" onclick="setSeg('stabilityMood', '中間', this)">中間</button>
-              <button type="button" class="seg-btn" data-val="まっすぐ寄り" onclick="setSeg('stabilityMood', 'まっすぐ寄り', this)">まっすぐ ▶</button>
+            <label>安定性：<b id="stability-readout" style="color:#fb923c;">レベル 4 / 8</b></label>
+            <div class="dmm-meter-row">
+              <span class="dmm-end-label">震えがち</span>
+              <div class="stab-blocks" id="stability-meter"></div>
+              <span class="dmm-end-label">まっすぐ</span>
             </div>
 
             <label>声域・音域（セレクト選択：◯ 〜 ◯）</label>
@@ -445,10 +534,11 @@
           </div>
 
           <div class="form-group">
-            <label>歌唱日 / 役割タグ</label>
+            <label>採点日 / 採点時刻（同日の時刻順で自動整列） / 役割</label>
             <div class="form-grid" style="margin-bottom:0;">
               <input type="date" id="sing-date" required />
-              <select id="song-role">
+              <input type="time" id="sing-time" />
+              <select id="song-role" class="full">
                 <option value="90点本命枠">🎯 90点本命枠</option>
                 <option value="低音キー上げ調整">🔑 低音キー上げ調整</option>
                 <option value="気休め・喉休め枠">☕ 気休め・喉休め枠</option>
@@ -457,7 +547,7 @@
           </div>
 
           <div class="form-group full">
-            <label>分析レポート（OCR抽出・画面表示テキスト）</label>
+            <label>分析レポート</label>
             <input type="text" id="analysis-report" placeholder="分析レポートがここに入ります" />
           </div>
 
@@ -472,13 +562,12 @@
     </div>
   </section>
 
-  <!-- ==================== 2. 超次元・参謀分析 ==================== -->
+  <!-- ==================== 2. 参謀分析 ==================== -->
   <section id="tab-analytics" class="tab-view">
-    <!-- 新機能①：ルーム（機種）別・最強セトリ自動編成 -->
     <div class="card">
-      <div class="card-title">🎛️ ルーム（機種）別・最強セトリ自動編成</div>
+      <div class="card-title">🎛️ ルーム（機種）別・持ち歌セトリ抽出</div>
       <div class="form-group">
-        <label>今日入るカラオケ部屋の機種を選択（配信曲だけを自動抽出してセトリ化）</label>
+        <label>今日入るカラオケ部屋の機種を選択（配信曲だけを自動抽出）</label>
         <select id="room-machine-select" onchange="renderRoomSetlist()">
           <option value="ALL">全機種（制限なし）</option>
           <option value="JOYSOUND">JOYSOUND</option>
@@ -491,13 +580,11 @@
       <div id="room-setlist-output"></div>
     </div>
 
-    <!-- 新機能②：参謀エンジン（配信機種格差・特殊表示・セトリ疲労・90点逆算） -->
     <div class="card">
-      <div class="card-title">🧠 参謀エンジン（配信機種分析・特殊表示・90点逆算）</div>
+      <div class="card-title">🧠 参謀エンジン（配信機種分析・メーター傾向・90点逆算）</div>
       <div id="ultra-insights"></div>
     </div>
 
-    <!-- 新機能③：採点モード別 素点＆90点突破率ランキング -->
     <div class="card">
       <div class="card-title">🏆 採点モード別 素点（実力値）＆ 90点達成率</div>
       <div style="overflow-x:auto;">
@@ -505,7 +592,6 @@
       </div>
     </div>
 
-    <!-- 機種横断カルテ＆DAM⇔JOYSOUND変換 -->
     <div class="card">
       <div class="card-title">🔄 曲別・機種横断カルテ ＆ 90点変換レシピ</div>
       <div class="form-group">
@@ -518,7 +604,6 @@
       <div id="cross-bridge-advice"></div>
     </div>
 
-    <!-- 総合点 vs 素点推移グラフ -->
     <div class="card">
       <div class="card-title">📈 総合点 vs 素点（実力値）推移</div>
       <div class="kpi-grid">
@@ -540,26 +625,24 @@
       </div>
     </div>
 
-    <!-- セッション別総括 -->
     <div class="card">
       <div class="card-title">📅 セッション別（1日ごと）総括レポート</div>
       <div id="session-summary-list"></div>
     </div>
 
-    <!-- 採点履歴 -->
     <div class="card">
       <div class="card-title">
-        <span>採点履歴（編集・削除可能）</span>
+        <span>採点履歴（同日時は時刻順で整列・編集・削除可）</span>
         <span id="total-count" style="font-size:0.75rem; color:var(--muted);"></span>
       </div>
       <div class="form-group">
-        <input type="text" id="history-filter" placeholder="曲名・採点機種・対応機種・音域・メモで検索..." oninput="renderHistory()" />
+        <input type="text" id="history-filter" placeholder="曲名・採点機種・時刻・メモで検索..." oninput="renderHistory()" />
       </div>
       <div id="history-list"></div>
     </div>
   </section>
 
-  <!-- ==================== 3. 曲名タグ編集（対応機種・追加・消去） ==================== -->
+  <!-- ==================== 3. 曲名タグ編集 ==================== -->
   <section id="tab-songs" class="tab-view">
     <div class="card">
       <div class="card-title">🏷️ 曲名タグ＆対応機種の追加・更新</div>
@@ -567,11 +650,11 @@
         <div class="form-grid">
           <div class="form-group">
             <label>曲名タグ</label>
-            <input type="text" id="m-title" required placeholder="例: 未来コネクション" />
+            <input type="text" id="m-title" required placeholder="例: キミの冒険" />
           </div>
           <div class="form-group">
             <label>アーティスト</label>
-            <input type="text" id="m-artist" placeholder="例: ЯeaL" />
+            <input type="text" id="m-artist" placeholder="例: 岡崎体育" />
           </div>
           <div class="form-group">
             <label>推奨キー</label>
@@ -594,7 +677,6 @@
             </select>
           </div>
 
-          <!-- 対応機種 複数セレクトタグ（タグ編集画面） -->
           <div class="form-group full">
             <div class="compat-picker-box">
               <div class="compat-picker-head">
@@ -677,7 +759,7 @@
 </nav>
 
 <script>
-  const STORAGE_KEY = 'karaoke_chou_bunseki_88_v10';
+  const STORAGE_KEY = 'karaoke_chou_bunseki_88_v12';
 
   const MACHINE_LABELS = {
     JOYSOUND: 'JOYSOUND',
@@ -686,7 +768,6 @@
     DAM_HEART: 'DAM Ai Heart'
   };
 
-  // ご指定の5機種
   const COMPAT_OPTIONS = [
     'JOYSOUND',
     'LIVE DAM WAO!',
@@ -694,6 +775,8 @@
     'LIVE DAM STADIUM',
     'LIVE DAM'
   ];
+
+  const RHYTHM_NAMES = ['しっかりタメ', 'ややタメ', '★ / ちょうど', 'やや走り', 'しっかり走り'];
 
   const PITCH_NOTES = [
     '', 'mid1C', 'mid1D', 'mid1E', 'mid1F', 'mid1G', 'mid1A', 'mid1B',
@@ -715,7 +798,8 @@
       { title: 'どんなときも。', artist: '槇原敬之', key: '+3', role: '低音キー上げ調整', compat: [...COMPAT_OPTIONS], note: '+3固定オハコ' },
       { title: 'RAY', artist: 'BUMP OF CHICKEN', key: '±0', role: '90点本命枠', compat: [...COMPAT_OPTIONS], note: 'オハコ' },
       { title: '妄想税', artist: 'DECO*27', key: '±0', role: '90点本命枠', compat: [...COMPAT_OPTIONS], note: 'DX-G 90点突破実績' },
-      { title: '未来コネクション', artist: 'ЯeaL', key: '±0', role: '90点本命枠', compat: [...COMPAT_OPTIONS], note: 'JOYSOUND 91.588点' }
+      { title: '未来コネクション', artist: 'ЯeaL', key: '±0', role: '90点本命枠', compat: [...COMPAT_OPTIONS], note: '91.588点' },
+      { title: 'キミの冒険', artist: '岡崎体育', key: '±0', role: '90点本命枠', compat: [...COMPAT_OPTIONS], note: '' }
     ],
     routines: []
   };
@@ -725,8 +809,8 @@
   let recordCompatSelected = [];
   let masterCompatSelected = [];
   let specialState = {
-    rhythm: 'バランス',
-    stabilityMood: '中間',
+    rhythmIdx: 2,
+    stabilityLevel: 4,
     vibStar: 0,
     longStar: 0
   };
@@ -740,13 +824,67 @@
     highSel.innerHTML = opts;
   }
 
-  function buildStarButtons() {
-    const values = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
-    ['vib-star-grid', 'long-star-grid'].forEach((gridId, idx) => {
-      const key = idx === 0 ? 'vibStar' : 'longStar';
-      document.getElementById(gridId).innerHTML = values.map(v =>
-        `<button type="button" class="star-btn" data-star="${v}" onclick="setStar('${key}', ${v}, this)">${v === 0 ? 'なし' : '★' + v}</button>`
+  function buildStarBars() {
+    const vals = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
+    ['vib-star-bar', 'long-star-bar'].forEach((barId, idx) => {
+      const stateKey = idx === 0 ? 'vibStar' : 'longStar';
+      document.getElementById(barId).innerHTML = vals.map(v =>
+        `<button type="button" class="star-bar-seg" data-val="${v}" onclick="setStarBar('${stateKey}', ${v})">${v}</button>`
       ).join('');
+    });
+  }
+
+  function buildStabilityMeter() {
+    const el = document.getElementById('stability-meter');
+    el.innerHTML = Array.from({ length: 8 }, (_, i) => {
+      const lv = i + 1;
+      const h = 10 + i * 2;
+      return `<button type="button" class="stab-block" data-lv="${lv}" style="height:${h}px;" onclick="setStabilityLevel(${lv})" title="レベル ${lv}/8"></button>`;
+    }).join('');
+  }
+
+  function setStarBar(key, val) {
+    specialState[key] = specialState[key] === val ? 0 : val;
+    syncSpecialUI();
+  }
+
+  function setRhythmBlock(idx) {
+    specialState.rhythmIdx = idx;
+    syncSpecialUI();
+  }
+
+  function setStabilityLevel(lv) {
+    specialState.stabilityLevel = lv;
+    syncSpecialUI();
+  }
+
+  function syncSpecialUI() {
+    const v = specialState.vibStar;
+    const l = specialState.longStar;
+    document.getElementById('vib-star-readout').textContent = v > 0 ? `★ ${v.toFixed(1)}` : '未設定';
+    document.getElementById('long-star-readout').textContent = l > 0 ? `★ ${l.toFixed(1)}` : '未設定';
+
+    document.querySelectorAll('#vib-star-bar .star-bar-seg').forEach(btn => {
+      const bv = Number(btn.dataset.val);
+      btn.classList.toggle('filled', v > 0 && bv <= v);
+      btn.classList.toggle('selected-exact', v > 0 && bv === v);
+    });
+    document.querySelectorAll('#long-star-bar .star-bar-seg').forEach(btn => {
+      const bv = Number(btn.dataset.val);
+      btn.classList.toggle('filled', l > 0 && bv <= l);
+      btn.classList.toggle('selected-exact', l > 0 && bv === l);
+    });
+
+    const rIdx = specialState.rhythmIdx;
+    document.getElementById('rhythm-readout').textContent = RHYTHM_NAMES[rIdx] || '★ / ちょうど';
+    document.querySelectorAll('#rhythm-meter .rhythm-block').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.idx) === rIdx);
+    });
+
+    const sLv = specialState.stabilityLevel;
+    document.getElementById('stability-readout').textContent = `レベル ${sLv} / 8（${sLv >= 6 ? 'まっすぐ寄り' : sLv <= 3 ? '震えがち寄り' : '中間'}）`;
+    document.querySelectorAll('#stability-meter .stab-block').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.lv) <= sLv);
     });
   }
 
@@ -761,38 +899,28 @@
   }
 
   function toggleRecordCompat(opt) {
-    if (recordCompatSelected.includes(opt)) {
-      recordCompatSelected = recordCompatSelected.filter(x => x !== opt);
-    } else {
-      recordCompatSelected.push(opt);
-    }
+    if (recordCompatSelected.includes(opt)) recordCompatSelected = recordCompatSelected.filter(x => x !== opt);
+    else recordCompatSelected.push(opt);
     renderCompatChips('record-compat-grid', recordCompatSelected, 'toggleRecordCompat');
   }
-
   function selectAllRecordCompat() {
     recordCompatSelected = [...COMPAT_OPTIONS];
     renderCompatChips('record-compat-grid', recordCompatSelected, 'toggleRecordCompat');
   }
-
   function clearRecordCompat() {
     recordCompatSelected = [];
     renderCompatChips('record-compat-grid', recordCompatSelected, 'toggleRecordCompat');
   }
 
   function toggleMasterCompat(opt) {
-    if (masterCompatSelected.includes(opt)) {
-      masterCompatSelected = masterCompatSelected.filter(x => x !== opt);
-    } else {
-      masterCompatSelected.push(opt);
-    }
+    if (masterCompatSelected.includes(opt)) masterCompatSelected = masterCompatSelected.filter(x => x !== opt);
+    else masterCompatSelected.push(opt);
     renderCompatChips('master-compat-grid', masterCompatSelected, 'toggleMasterCompat');
   }
-
   function selectAllMasterCompat() {
     masterCompatSelected = [...COMPAT_OPTIONS];
     renderCompatChips('master-compat-grid', masterCompatSelected, 'toggleMasterCompat');
   }
-
   function clearMasterCompat() {
     masterCompatSelected = [];
     renderCompatChips('master-compat-grid', masterCompatSelected, 'toggleMasterCompat');
@@ -800,9 +928,10 @@
 
   function init() {
     buildPitchSelects();
-    buildStarButtons();
+    buildStarBars();
+    buildStabilityMeter();
 
-    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('karaoke_chou_bunseki_88_v9');
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('karaoke_chou_bunseki_88_v11');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -813,22 +942,12 @@
     } else {
       appData.scores = [
         {
-          id: 1, date: '2026-11-28', machine: 'DAM_DXG', title: '妄想税', artist: 'DECO*27',
-          role: '90点本命枠', key: '±0', score: 90.478, bonusVal: 0, pitch: 79,
-          exp: 89, intonation: 72, stability: null, chokan: null,
-          shakuri: 0, fall: 4, kobushi: 10, accent: null, hammering: null,
-          vibCount: 9, vibSec: '4秒', vibType: 'B-2 ボックス形',
-          rhythm: 'バランス', stabilityMood: 'まっすぐ寄り', vibStar: 3.5, longStar: 4,
-          rangeLow: 'ラ3', rangeHigh: 'ミb',
-          analysisReport: '', memo: '90点突破'
-        },
-        {
-          id: 2, date: '2026-11-29', machine: 'JOYSOUND', title: '未来コネクション', artist: 'ЯeaL',
+          id: 1, date: '2026-11-29', time: '15:35', machine: 'JOYSOUND', title: '未来コネクション', artist: 'ЯeaL',
           role: '90点本命枠', key: '±0', score: 91.588, bonusVal: 1.821, bonusLabel: '表現力ボーナス',
           pitch: 80, exp: 88, intonation: 71, stability: null, chokan: null,
           shakuri: 7, fall: 0, kobushi: 6, accent: null, hammering: null,
           vibCount: 16, vibSec: '10秒', vibType: 'B-1',
-          rhythm: 'バランス', stabilityMood: 'まっすぐ寄り', vibStar: 4, longStar: 3,
+          rhythmIdx: 2, stabilityLevel: 6, vibStar: 4.0, longStar: 3.0,
           rangeLow: '', rangeHigh: '',
           analysisReport: '楽曲のテンポをとらえていて、良いリズム感で歌唱してますね。', memo: ''
         }
@@ -836,7 +955,9 @@
       persist();
     }
 
-    document.getElementById('sing-date').value = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    document.getElementById('sing-date').value = now.toISOString().split('T')[0];
+    document.getElementById('sing-time').value = now.toTimeString().slice(0, 5);
     setMachine('JOYSOUND');
     syncSpecialUI();
     renderCompatChips('record-compat-grid', recordCompatSelected, 'toggleRecordCompat');
@@ -854,121 +975,215 @@
     return Math.max(0, score - b);
   }
 
-  function setSeg(key, val, btn) {
-    specialState[key] = val;
-    const containerId = key === 'rhythm' ? 'rhythm-seg' : 'stability-seg';
-    document.querySelectorAll(`#${containerId} .seg-btn`).forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-  }
-
-  function setStar(key, val, btn) {
-    specialState[key] = Number(val);
-    const containerId = key === 'vibStar' ? 'vib-star-grid' : 'long-star-grid';
-    document.querySelectorAll(`#${containerId} .star-btn`).forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-  }
-
-  function syncSpecialUI() {
-    document.querySelectorAll('#rhythm-seg .seg-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.val === specialState.rhythm);
-    });
-    document.querySelectorAll('#stability-seg .seg-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.val === specialState.stabilityMood);
-    });
-    document.querySelectorAll('#vib-star-grid .star-btn').forEach(b => {
-      b.classList.toggle('active', Number(b.dataset.star) === Number(specialState.vibStar));
-    });
-    document.querySelectorAll('#long-star-grid .star-btn').forEach(b => {
-      b.classList.toggle('active', Number(b.dataset.star) === Number(specialState.longStar));
-    });
-  }
-
-  async function pasteFromClipboard() {
-    const msgEl = document.getElementById('parse-msg');
+  // --- 4機種別OCRスロット操作 ---
+  async function pasteToSlot(machineKey) {
+    const area = document.getElementById(`ocr-slot-${machineKey}`);
+    const statusEl = document.getElementById(`ocr-status-${machineKey}`);
     try {
       const text = await navigator.clipboard.readText();
       if (!text || !text.trim()) {
-        msgEl.textContent = 'クリップボードが空です。下の枠にペーストしてください。';
+        statusEl.textContent = 'クリップボードが空です。枠にペーストしてください。';
         return;
       }
-      const area = document.getElementById('ocr-paste-area');
       area.value = area.value.trim() ? `${area.value.trim()}\n${text.trim()}` : text.trim();
-      parseKaraokeText(area.value);
+      parseByMachineSlot(machineKey, area.value);
     } catch (err) {
-      document.getElementById('ocr-paste-area').focus();
-      msgEl.textContent = '下の枠をタップして「ペースト」を押すと自動解析します。';
+      area.focus();
+      statusEl.textContent = '枠をタップして「ペースト」を押すと自動解析します。';
     }
   }
 
-  function parseKaraokeText(raw) {
+  function clearAllOcrSlots() {
+    ['DAM_DXG', 'JOYSOUND', 'DAM_AI', 'DAM_HEART'].forEach(k => {
+      const area = document.getElementById(`ocr-slot-${k}`);
+      if (area) area.value = '';
+    });
+    document.getElementById('ocr-status-DAM_DXG').textContent = 'DX-Gパーサー稼働中';
+    document.getElementById('ocr-status-JOYSOUND').textContent = 'JOYSOUND専用枠（調整待ち・共通抽出対応）';
+    document.getElementById('ocr-status-DAM_AI').textContent = '精密採点Ai専用枠（調整待ち・共通抽出対応）';
+    document.getElementById('ocr-status-DAM_HEART').textContent = '精密採点Ai Heart専用枠（調整待ち・共通抽出対応）';
+    document.getElementById('parse-msg').textContent = '';
+  }
+
+  function parseByMachineSlot(machineKey, raw) {
+    const statusEl = document.getElementById(`ocr-status-${machineKey}`);
     const msgEl = document.getElementById('parse-msg');
-    if (!raw || !raw.trim()) return;
+    if (!raw || !raw.trim()) {
+      statusEl.textContent = '未入力';
+      return;
+    }
 
-    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    setMachine(machineKey);
+
     let hit = [];
+    if (machineKey === 'DAM_DXG') {
+      hit = parseDXGText(raw);
+    } else if (machineKey === 'JOYSOUND') {
+      hit = parseJoysoundText(raw);
+    } else if (machineKey === 'DAM_AI') {
+      hit = parseDamAiText(raw);
+    } else if (machineKey === 'DAM_HEART') {
+      hit = parseDamHeartText(raw);
+    }
 
-    if (raw.includes('Ai Heart') || raw.includes('聴感') || raw.includes('ハートボーナス')) {
-      setMachine('DAM_HEART');
-    } else if (raw.includes('Ai感性')) {
-      setMachine('DAM_AI');
-    } else if (raw.includes('安定性') || raw.includes('ロングトーン') || raw.includes('DX-G')) {
-      setMachine('DAM_DXG');
-    } else if (raw.includes('表現力ボーナス') || raw.includes('分析レポート')) {
-      setMachine('JOYSOUND');
+    if (hit.length > 0) {
+      updateLiveStats();
+      const summary = `${MACHINE_LABELS[machineKey]}: ${hit.join(' / ')}`;
+      statusEl.textContent = `✅ ${hit.length}項目抽出`;
+      msgEl.textContent = `✅ 抽出完了（${summary}）`;
+    } else {
+      statusEl.textContent = '未検出（サンプル追加待ち・手動入力可）';
+      msgEl.textContent = `${MACHINE_LABELS[machineKey]} 枠に入力されました（この機種の専用調整前は共通項目のみ抽出）。`;
+    }
+  }
+
+  // 共通ヘルパー（各機種パーサーから利用）
+  function extractCommonFields(raw, lines, opts = {}) {
+    const hit = [];
+    const {
+      skipHeaderNoiseRegex = /^(?:<|＜|＞|>|q|Q|保存済み|保存リストへ登録|採点日時)$/i,
+      preferRirekiHeader = true
+    } = opts;
+
+    const dtMatch = raw.match(/(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (dtMatch) {
+      const yyyy = dtMatch[1];
+      const mm = dtMatch[2].padStart(2, '0');
+      const dd = dtMatch[3].padStart(2, '0');
+      const hh = dtMatch[4].padStart(2, '0');
+      const mi = dtMatch[5].padStart(2, '0');
+      document.getElementById('sing-date').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('sing-time').value = `${hh}:${mi}`;
+      hit.push(`日時:${mm}/${dd} ${hh}:${mi}`);
     }
 
     const titleEl = document.getElementById('song-title');
     const artistEl = document.getElementById('song-artist');
 
-    if (!titleEl.value.trim()) {
-      const knownSongs = [
-        ...appData.songMasters.map(m => ({ title: m.title, artist: m.artist || '' })),
-        ...appData.scores.map(s => ({ title: s.title, artist: s.artist || '' }))
-      ].filter(s => s.title);
-
-      const uniqueKnown = Array.from(new Map(knownSongs.map(s => [s.title, s])).values())
-        .sort((a, b) => b.title.length - a.title.length);
-
-      let detectedTitle = '';
-      let detectedArtist = '';
-
-      const matchedKnown = uniqueKnown.find(s => raw.includes(s.title));
-      if (matchedKnown) {
-        detectedTitle = matchedKnown.title;
-        detectedArtist = matchedKnown.artist;
-      }
-
-      if (!detectedTitle) {
-        const ignoreRe = /^(?:採点日時|点数|総合得点|ボーナス|音程(?:正確率)?|表現力|抑揚|安定性|ロングトーン(?:の上手さ)?|ビブラート(?:回数|合計秒数|タイプ|の上手さ)?|分析レポート|リズム|しゃくり|フォール|こぶし|アクセント|ハンマリング|聴感|精密採点|分析採点|DAM|JOYSOUND|タメ|走り|震えがち|まっすぐ|20\d{2}[\/\-]|\d{1,2}:\d{2}|\d+(?:\.\d+)?(?:\s*(?:点|%|回|秒))?|[★☆⭐︎・…]+)$/i;
-        const cands = [];
-        for (let i = 0; i < Math.min(lines.length, 8); i++) {
-          if (lines[i].length >= 2 && !ignoreRe.test(lines[i]) && !/ボーナス$/.test(lines[i])) {
-            cands.push(lines[i]);
-          }
-          if (cands.length >= 2) break;
+    let headerArtist = '';
+    let headerTitle = '';
+    if (preferRirekiHeader) {
+      const rirekiIdx = lines.findIndex(l => /りれき/.test(l));
+      if (rirekiIdx !== -1) {
+        const afterRireki = lines.slice(rirekiIdx + 1).filter(l => !skipHeaderNoiseRegex.test(l));
+        if (afterRireki.length >= 2) {
+          headerArtist = afterRireki[0];
+          headerTitle = afterRireki[1];
+        } else if (afterRireki.length === 1) {
+          headerTitle = afterRireki[0];
         }
-        if (cands.length >= 1) {
-          detectedTitle = cands[0];
-          if (cands.length >= 2) detectedArtist = cands[1];
-        }
-      }
-
-      if (detectedTitle) {
-        titleEl.value = detectedTitle;
-        onSongInput();
-        if (detectedArtist && !artistEl.value.trim()) artistEl.value = detectedArtist;
-        hit.push(`曲名:${detectedTitle}`);
       }
     }
 
-    function extractAfterLabel(labelRegex, valueRegex) {
+    const knownMasters = appData.songMasters.filter(m => m.title);
+    const matchedMaster = knownMasters
+      .sort((a, b) => b.title.length - a.title.length)
+      .find(m => lines.some(l => l === m.title || l.includes(m.title)));
+
+    if (!titleEl.value.trim()) {
+      if (headerTitle) {
+        titleEl.value = headerTitle;
+        onSongInput();
+        hit.push(`曲名:${headerTitle}`);
+      } else if (matchedMaster) {
+        titleEl.value = matchedMaster.title;
+        onSongInput();
+        hit.push(`曲名:${matchedMaster.title}`);
+      }
+    }
+
+    if (!artistEl.value.trim()) {
+      if (headerArtist) {
+        artistEl.value = headerArtist;
+        hit.push(`歌手:${headerArtist}`);
+      } else if (matchedMaster && matchedMaster.artist) {
+        artistEl.value = matchedMaster.artist;
+        hit.push(`歌手:${matchedMaster.artist}`);
+      }
+    }
+
+    return hit;
+  }
+
+  // --- 1. DAM 精密採点DX-G 専用パーサー（v12.4） ---
+  function parseDXGText(raw) {
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const hit = extractCommonFields(raw, lines, {
+      skipHeaderNoiseRegex: /^(?:<|＜|＞|>|q|Q|保存済み|保存リストへ登録|採点日時)$/i,
+      preferRirekiHeader: true
+    });
+
+    const labelMatchers = [
+      { key: 'score', re: /^(?:点数|総合得点)$/, valRe: /^((?:6\d|7\d|8\d|9\d|100)\.\d{1,3})\s*点?$/ },
+      { key: 'bonus', re: /^(?:ボーナス|表現力ボーナス|表現カボーナス)$/, valRe: /^(\d+\.\d{1,3})\s*点?$/ },
+      { key: 'pitch', re: /^音程(?:正確率)?$/, valRe: /^(\d{1,3}(?:\.\d)?)\s*%?$/ },
+      { key: 'exp', re: /^表現力$/, valRe: /^(\d{1,3})\s*点?$/ },
+      { key: 'intonation', re: /^抑揚$/, valRe: /^(\d{1,3})\s*点?$/ },
+      { key: 'stability', re: /^安定性$/, valRe: /^(\d{1,3})\s*点?$/ },
+      { key: 'chokan', re: /^聴感$/, valRe: /^(\d{1,3})\s*点?$/ }
+    ];
+
+    const matchedLabelAt = (line) => labelMatchers.find(m => m.re.test(line)) || null;
+    const blockMap = {};
+    const bonusLabelEl = document.getElementById('bonus-label');
+
+    for (let i = 0; i < lines.length; i++) {
+      const m0 = matchedLabelAt(lines[i]);
+      if (!m0) continue;
+
+      const labelGroup = [];
+      let j = i;
+      while (j < lines.length && matchedLabelAt(lines[j])) {
+        labelGroup.push(matchedLabelAt(lines[j]));
+        j++;
+      }
+
+      const valGroup = [];
+      let k = j;
+      while (k < lines.length && valGroup.length < labelGroup.length) {
+        if (/^(?:分析レ[ポボ]ート|リズム|安定性|しゃくり|フォール|こぶし|ビブラート)/.test(lines[k])) break;
+        if (/^(?:タメ|走り|震えがち|まっすぐ)/.test(lines[k])) {
+          k += 1;
+          continue;
+        }
+        if (/ボー[ナヌ]ス$/.test(lines[k]) && !/^\d/.test(lines[k]) && lines[k + 1] && /^\d+\.\d+/.test(lines[k + 1])) {
+          if (bonusLabelEl && !bonusLabelEl.value) {
+            bonusLabelEl.value = lines[k].replace('表現カボーナス', '表現力ボーナス');
+          }
+          valGroup.push(lines[k + 1]);
+          k += 2;
+        } else {
+          valGroup.push(lines[k]);
+          k += 1;
+        }
+      }
+
+      if (labelGroup.length >= 2 && valGroup.length === labelGroup.length) {
+        labelGroup.forEach((lbl, idx) => {
+          const vm = valGroup[idx].match(lbl.valRe);
+          if (vm && blockMap[lbl.key] === undefined) {
+            blockMap[lbl.key] = vm[1];
+          }
+        });
+        i = k - 1;
+      }
+    }
+
+    function getLabelVal(labelPat, valPat, blockKey) {
+      if (blockKey && blockMap[blockKey] !== undefined) {
+        return blockMap[blockKey];
+      }
       for (let i = 0; i < lines.length; i++) {
-        if (labelRegex.test(lines[i])) {
-          const sameLine = lines[i].replace(labelRegex, '').match(valueRegex);
-          if (sameLine) return sameLine[1];
+        if (labelPat.test(lines[i])) {
+          const same = lines[i].replace(labelPat, '').match(valPat);
+          if (same) return same[1];
           if (lines[i + 1]) {
-            const nextLine = lines[i + 1].match(valueRegex);
-            if (nextLine) return nextLine[1];
+            const next = lines[i + 1].match(valPat);
+            if (next) return next[1];
+          }
+          if (lines[i + 2]) {
+            const next2 = lines[i + 2].match(valPat);
+            if (next2) return next2[1];
           }
         }
       }
@@ -977,76 +1192,91 @@
 
     const scoreEl = document.getElementById('score-val');
     if (!scoreEl.value) {
-      let scoreStr = extractAfterLabel(/^(?:点数|総合得点)$/, /((?:7\d|8\d|9\d|100)\.\d{1,3})/);
-      if (!scoreStr) {
-        const fb = raw.match(/\b((?:7\d|8\d|9\d|100)\.\d{3})\b/);
-        if (fb) scoreStr = fb[1];
+      let sc = getLabelVal(/^(?:点数|総合得点)$/, /((?:6\d|7\d|8\d|9\d|100)\.\d{1,3})/, 'score');
+      if (!sc) {
+        const m = raw.match(/\b((?:6\d|7\d|8\d|9\d|100)\.\d{3})\b/);
+        if (m) sc = m[1];
       }
-      if (scoreStr) {
-        scoreEl.value = parseFloat(scoreStr).toFixed(3);
-        hit.push(`点数:${scoreStr}`);
+      if (sc) {
+        scoreEl.value = parseFloat(sc).toFixed(3);
+        hit.push(`点数:${sc}`);
       }
     }
 
     const bonusEl = document.getElementById('bonus-val');
-    const bonusLabelEl = document.getElementById('bonus-label');
     if (!bonusEl.value) {
-      for (let i = 0; i < lines.length; i++) {
-        if (/ボーナス$/.test(lines[i]) && lines[i] !== 'ボーナス') {
-          const bVal = lines[i + 1] && lines[i + 1].match(/([+\-]?\d+\.\d+)/);
-          if (bVal) {
-            bonusEl.value = parseFloat(bVal[1]).toFixed(3);
-            if (!bonusLabelEl.value) bonusLabelEl.value = lines[i];
-            hit.push(`ボーナス:+${bVal[1]}`);
-            break;
+      if (blockMap.bonus !== undefined) {
+        bonusEl.value = parseFloat(blockMap.bonus).toFixed(3);
+        if (bonusLabelEl && !bonusLabelEl.value) bonusLabelEl.value = '表現力ボーナス';
+        hit.push(`ボーナス:+${blockMap.bonus}`);
+      } else {
+        for (let i = 0; i < lines.length; i++) {
+          if (/ボー[ナヌ]ス$/.test(lines[i])) {
+            const bMatch =
+              (lines[i + 1] && lines[i + 1].match(/(\d+\.\d+)/)) ||
+              (lines[i + 2] && lines[i + 2].match(/(\d+\.\d+)/));
+            if (bMatch) {
+              bonusEl.value = parseFloat(bMatch[1]).toFixed(3);
+              if (bonusLabelEl && !bonusLabelEl.value) {
+                const rawLbl = /^ボー[ナヌ]ス$/.test(lines[i]) && /ボー[ナヌ]ス/.test(lines[i + 1] || '')
+                  ? lines[i + 1]
+                  : lines[i];
+                bonusLabelEl.value = rawLbl.replace('表現カボーナス', '表現力ボーナス');
+              }
+              hit.push(`ボーナス:+${bMatch[1]}`);
+              break;
+            }
           }
         }
       }
     }
 
-    const setIfEmpty = (id, val, label) => {
+    const setEmpty = (id, val, tag) => {
       const el = document.getElementById(id);
-      if (el && !el.value && val !== null && val !== undefined && val !== '') {
-        el.value = val;
-        if (label) hit.push(label);
+      if (el && !el.value && val !== null && val !== undefined && String(val).trim() !== '') {
+        el.value = String(val).trim();
+        if (tag) hit.push(tag);
       }
     };
 
-    setIfEmpty('pitch-acc', extractAfterLabel(/^音程(?:正確率)?$/, /(\d{1,3}(?:\.\d)?)/), '音程');
-    setIfEmpty('exp-score', extractAfterLabel(/^表現力$/, /(\d{1,3})/), '表現');
-    setIfEmpty('intonation-score', extractAfterLabel(/^抑揚$/, /(\d{1,3})/), '抑揚');
+    setEmpty('pitch-acc', getLabelVal(/^音程(?:正確率)?$/, /(\d{1,3}(?:\.\d)?)/, 'pitch'), '音程');
+    setEmpty('exp-score', getLabelVal(/^表現力$/, /(\d{1,3})/, 'exp'), '表現');
+    setEmpty('intonation-score', getLabelVal(/^抑揚$/, /(\d{1,3})/, 'intonation'), '抑揚');
 
-    if (currentMachine !== 'DAM_DXG') {
-      setIfEmpty('dam-stability', extractAfterLabel(/^安定性$/, /(\d{1,3})/), '安定性数値');
+    setEmpty('tech-shakuri', getLabelVal(/^しゃくり/, /(\d{1,3})/), 'しゃくり');
+    setEmpty('tech-fall', getLabelVal(/^フォール/, /(\d{1,3})/), 'フォール');
+    setEmpty('tech-kobushi', getLabelVal(/^こぶし/, /(\d{1,3})/), 'こぶし');
+
+    setEmpty('vib-count', getLabelVal(/^ビブラート回数/, /(\d{1,3})/), 'ビブ回数');
+    setEmpty('vib-sec', getLabelVal(/^ビブラート合計秒数/, /(\d+(?:\.\d+)?\s*秒)/), 'ビブ秒数');
+    setEmpty('vib-type', getLabelVal(/^ビブラートタイプ/, /([A-Z]-\d[^\n]*|ボックス形[^\n]*)/), 'ビブタイプ');
+
+    const vibStarMatch = raw.match(/ビブラートの上手さ[^\d\n]*([0-5](?:\.[05])?)/);
+    if (vibStarMatch) {
+      specialState.vibStar = parseFloat(vibStarMatch[1]);
+      syncSpecialUI();
+      hit.push(`ビブ★${specialState.vibStar.toFixed(1)}`);
     }
-    if (currentMachine === 'DAM_HEART') {
-      setIfEmpty('chokan-score', extractAfterLabel(/^聴感$/, /(\d{1,3})/), '聴感');
+    const longStarMatch = raw.match(/ロングトーンの上手さ[^\d\n]*([0-5](?:\.[05])?)/);
+    if (longStarMatch) {
+      specialState.longStar = parseFloat(longStarMatch[1]);
+      syncSpecialUI();
+      hit.push(`ロンギ★${specialState.longStar.toFixed(1)}`);
     }
-
-    setIfEmpty('tech-shakuri', extractAfterLabel(/^しゃくり$/, /(\d{1,3})/), 'しゃくり');
-    setIfEmpty('tech-fall', extractAfterLabel(/^フォール$/, /(\d{1,3})/), 'フォール');
-    setIfEmpty('tech-kobushi', extractAfterLabel(/^こぶし$/, /(\d{1,3})/), 'こぶし');
-
-    if (currentMachine !== 'DAM_DXG') {
-      setIfEmpty('tech-accent', extractAfterLabel(/^アクセント$/, /(\d{1,3})/), 'アクセント');
-      setIfEmpty('tech-hammering', extractAfterLabel(/^ハンマリング$/, /(\d{1,3})/), 'ハンマリング');
-    }
-
-    setIfEmpty('vib-count', extractAfterLabel(/^ビブラート回数$/, /(\d{1,3})/), 'ビブ回数');
-    setIfEmpty('vib-sec', extractAfterLabel(/^ビブラート合計秒数$/, /(\d+(?:\.\d+)?\s*秒)/), 'ビブ秒数');
-    setIfEmpty('vib-type', extractAfterLabel(/^ビブラートタイプ$/, /([A-Z]-\d[^\n]*|ボックス形[^\n]*)/), 'ビブタイプ');
 
     const repEl = document.getElementById('analysis-report');
     if (!repEl.value) {
       for (let i = 0; i < lines.length; i++) {
-        if (/^分析レポート$/.test(lines[i]) && lines[i + 1]) {
-          const repLines = [];
+        if (/^分析レ[ポボ]ート/.test(lines[i])) {
+          const sameText = lines[i].replace(/^分析レ[ポボ]ート\s*/, '').trim();
+          const parts = sameText ? [sameText] : [];
           for (let j = i + 1; j < lines.length; j++) {
-            if (/^(?:リズム|安定性|しゃくり|フォール|こぶし|ビブラート|聴感|アクセント|ハンマリング)$/.test(lines[j])) break;
-            repLines.push(lines[j]);
+            if (/^(?:リズム|安定性|タメ|走り|しゃくり|フォール|こぶし|ビブラート|聴感|アクセント|ハンマリング|ホーム|マイページ)$/.test(lines[j])) break;
+            if (/^\d+(?:\.\d+)?\s*(?:点|%|回|秒)$/.test(lines[j])) continue;
+            parts.push(lines[j]);
           }
-          if (repLines.length) {
-            repEl.value = repLines.join(' ');
+          if (parts.length) {
+            repEl.value = parts.join(' ');
             hit.push('分析レポート');
           }
           break;
@@ -1054,12 +1284,52 @@
       }
     }
 
-    if (hit.length > 0) {
-      updateLiveStats();
-      msgEl.textContent = `✅ 抽出完了（${hit.join(' / ')}）`;
-    } else {
-      msgEl.textContent = '新規に抽出できる項目はありませんでした。';
+    return hit;
+  }
+
+  // --- 2. JOYSOUND 専用パーサー（今後のサンプル投入で拡張） ---
+  function parseJoysoundText(raw) {
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const hit = extractCommonFields(raw, lines, { preferRirekiHeader: false });
+    const scoreEl = document.getElementById('score-val');
+    if (!scoreEl.value) {
+      const m = raw.match(/\b((?:6\d|7\d|8\d|9\d|100)\.\d{1,3})\b/);
+      if (m) {
+        scoreEl.value = parseFloat(m[1]).toFixed(3);
+        hit.push(`点数:${m[1]}`);
+      }
     }
+    return hit;
+  }
+
+  // --- 3. DAM 精密採点Ai 専用パーサー（今後のサンプル投入で拡張） ---
+  function parseDamAiText(raw) {
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const hit = extractCommonFields(raw, lines, { preferRirekiHeader: true });
+    const scoreEl = document.getElementById('score-val');
+    if (!scoreEl.value) {
+      const m = raw.match(/\b((?:6\d|7\d|8\d|9\d|100)\.\d{1,3})\b/);
+      if (m) {
+        scoreEl.value = parseFloat(m[1]).toFixed(3);
+        hit.push(`点数:${m[1]}`);
+      }
+    }
+    return hit;
+  }
+
+  // --- 4. DAM 精密採点Ai Heart 専用パーサー（今後のサンプル投入で拡張） ---
+  function parseDamHeartText(raw) {
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const hit = extractCommonFields(raw, lines, { preferRirekiHeader: true });
+    const scoreEl = document.getElementById('score-val');
+    if (!scoreEl.value) {
+      const m = raw.match(/\b((?:6\d|7\d|8\d|9\d|100)\.\d{1,3})\b/);
+      if (m) {
+        scoreEl.value = parseFloat(m[1]).toFixed(3);
+        hit.push(`点数:${m[1]}`);
+      }
+    }
+    return hit;
   }
 
   function switchTab(tabId, btn) {
@@ -1096,8 +1366,8 @@
     document.getElementById('group-hammering').style.display = isDxg ? 'none' : 'block';
 
     document.getElementById('star-mode-label').textContent = isDxg
-      ? 'ビブラート / ロングトーン 上手さ ★評価（DX-G: 0.5刻み）'
-      : 'ビブラート / ロングトーン 上手さ ★評価';
+      ? '★評価バー（タップ選択・DX-G 0.5刻み）'
+      : '★評価バー（タップ選択・0.5刻み）';
 
     updateLiveStats();
   }
@@ -1129,7 +1399,7 @@
   function getPreviousScore(title, machine, excludeId = null) {
     const matches = appData.scores
       .filter(s => s.title === title && s.machine === machine && s.id !== excludeId)
-      .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '') || a.id - b.id);
     return matches.length ? matches[matches.length - 1] : null;
   }
 
@@ -1196,18 +1466,19 @@
     document.getElementById('vib-type').value = item.vibType || '';
     document.getElementById('range-low').value = item.rangeLow || '';
     document.getElementById('range-high').value = item.rangeHigh || '';
+    document.getElementById('sing-date').value = item.date || new Date().toISOString().split('T')[0];
+    document.getElementById('sing-time').value = item.time || '';
+    document.getElementById('song-role').value = item.role || '90点本命枠';
     document.getElementById('analysis-report').value = item.analysisReport || '';
     document.getElementById('score-memo').value = item.memo || '';
-    document.getElementById('sing-date').value = item.date || new Date().toISOString().split('T')[0];
-    document.getElementById('song-role').value = item.role || '90点本命枠';
 
     const master = appData.songMasters.find(m => m.title === item.title);
     recordCompatSelected = master && Array.isArray(master.compat) ? [...master.compat] : [];
     renderCompatChips('record-compat-grid', recordCompatSelected, 'toggleRecordCompat');
 
     specialState = {
-      rhythm: item.rhythm || 'バランス',
-      stabilityMood: item.stabilityMood || '中間',
+      rhythmIdx: typeof item.rhythmIdx === 'number' ? item.rhythmIdx : 2,
+      stabilityLevel: typeof item.stabilityLevel === 'number' ? item.stabilityLevel : 4,
       vibStar: Number(item.vibStar || 0),
       longStar: Number(item.longStar || 0)
     };
@@ -1223,12 +1494,13 @@
     document.getElementById('form-card-heading').textContent = '採点記録';
     document.getElementById('btn-submit-score').textContent = 'このスコアを保存する';
     document.getElementById('score-form').reset();
-    document.getElementById('ocr-paste-area').value = '';
-    document.getElementById('parse-msg').textContent = '';
-    document.getElementById('sing-date').value = new Date().toISOString().split('T')[0];
+    clearAllOcrSlots();
+    const now = new Date();
+    document.getElementById('sing-date').value = now.toISOString().split('T')[0];
+    document.getElementById('sing-time').value = now.toTimeString().slice(0, 5);
     recordCompatSelected = [];
     renderCompatChips('record-compat-grid', recordCompatSelected, 'toggleRecordCompat');
-    specialState = { rhythm: 'バランス', stabilityMood: '中間', vibStar: 0, longStar: 0 };
+    specialState = { rhythmIdx: 2, stabilityLevel: 4, vibStar: 0, longStar: 0 };
     syncSpecialUI();
     updateLiveStats();
   }
@@ -1247,9 +1519,11 @@
     const score = parseFloat(document.getElementById('score-val').value);
     const bonusVal = parseFloat(document.getElementById('bonus-val').value) || 0;
     const date = document.getElementById('sing-date').value;
+    const time = document.getElementById('sing-time').value || '';
 
     const payload = {
       date,
+      time,
       machine: currentMachine,
       title,
       artist,
@@ -1271,8 +1545,8 @@
       vibCount: numOrNull('vib-count'),
       vibSec: document.getElementById('vib-sec').value.trim(),
       vibType: document.getElementById('vib-type').value.trim(),
-      rhythm: specialState.rhythm,
-      stabilityMood: specialState.stabilityMood,
+      rhythmIdx: specialState.rhythmIdx,
+      stabilityLevel: specialState.stabilityLevel,
       vibStar: specialState.vibStar,
       longStar: specialState.longStar,
       rangeLow: document.getElementById('range-low').value,
@@ -1304,45 +1578,37 @@
           compat: recordCompatSelected.length ? compatToSave : (appData.songMasters[existingIdx].compat || compatToSave)
         };
       } else {
-        appData.songMasters.push({
-          title,
-          artist,
-          key,
-          role,
-          compat: compatToSave,
-          note: ''
-        });
+        appData.songMasters.push({ title, artist, key, role, compat: compatToSave, note: '' });
       }
     }
 
     persist();
     document.getElementById('score-form').reset();
-    document.getElementById('ocr-paste-area').value = '';
-    document.getElementById('parse-msg').textContent = '';
-    document.getElementById('sing-date').value = new Date().toISOString().split('T')[0];
+    clearAllOcrSlots();
+    const now = new Date();
+    document.getElementById('sing-date').value = now.toISOString().split('T')[0];
+    document.getElementById('sing-time').value = now.toTimeString().slice(0, 5);
     document.getElementById('preset-hint').textContent = '';
     recordCompatSelected = [];
     renderCompatChips('record-compat-grid', recordCompatSelected, 'toggleRecordCompat');
-    specialState = { rhythm: 'バランス', stabilityMood: '中間', vibStar: 0, longStar: 0 };
+    specialState = { rhythmIdx: 2, stabilityLevel: 4, vibStar: 0, longStar: 0 };
     syncSpecialUI();
     refreshAllUI();
     alert(`「${title}」(${score.toFixed(3)}点 / 素点 ${calcPureScore(score, bonusVal).toFixed(3)}点) を保存しました！`);
   }
 
-  function annotateSetlistOrder(scores) {
-    const asc = [...scores].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-    const dayCount = {};
-    return asc.map(item => {
-      dayCount[item.date] = (dayCount[item.date] || 0) + 1;
-      const order = dayCount[item.date];
-      let phase = 'ピーク帯';
-      if (order <= 2) phase = '序盤(喉温め)';
-      else if (order >= 7) phase = '終盤(疲労注意)';
-      return { ...item, setOrder: order, setPhase: phase };
+  function sortByDateTimeAsc(scores) {
+    return [...scores].sort((a, b) => {
+      const dCmp = (a.date || '').localeCompare(b.date || '');
+      if (dCmp !== 0) return dCmp;
+      const ta = a.time || '99:99';
+      const tb = b.time || '99:99';
+      const tCmp = ta.localeCompare(tb);
+      if (tCmp !== 0) return tCmp;
+      return a.id - b.id;
     });
   }
 
-  // 新機能①：ルーム（機種）別・最強セトリ自動編成
   function renderRoomSetlist() {
     const room = document.getElementById('room-machine-select').value;
     const out = document.getElementById('room-setlist-output');
@@ -1374,10 +1640,10 @@
     const closer = withStats.find(s => s.title === '夜もすがら君想ふ') || withStats[withStats.length - 1];
 
     const plan = [
-      { slot: '1曲目・喉温め', song: opener },
-      ...aces.map((s, idx) => ({ slot: `${idx + 2}曲目・90点本命`, song: s })),
-      ...(restSong ? [{ slot: '後半・喉休め調整', song: restSong }] : []),
-      ...(closer && closer.title !== opener.title ? [{ slot: 'ラスト・締め鉄板', song: closer }] : [])
+      { slot: '喉温め候補', song: opener },
+      ...aces.map((s, idx) => ({ slot: `90点本命 ${idx + 1}`, song: s })),
+      ...(restSong ? [{ slot: '喉休め調整', song: restSong }] : []),
+      ...(closer && closer.title !== opener.title ? [{ slot: '締め候補', song: closer }] : [])
     ];
 
     out.innerHTML = `
@@ -1399,7 +1665,6 @@
     `;
   }
 
-  // 新機能③：採点モード別 素点＆90点突破率ベンチマーク
   function renderModeBenchmark() {
     const tableEl = document.getElementById('mode-benchmark-table');
     const modes = ['JOYSOUND', 'DAM_DXG', 'DAM_AI', 'DAM_HEART'];
@@ -1439,10 +1704,9 @@
 
   function renderUltraEngine() {
     const el = document.getElementById('ultra-insights');
-    const annotated = annotateSetlistOrder(appData.scores);
+    const ordered = sortByDateTimeAsc(appData.scores);
     const boxes = [];
 
-    // 1. 配信機種格差・独占曲分析
     const joyOnly = appData.songMasters.filter(m => Array.isArray(m.compat) && m.compat.length === 1 && m.compat[0] === 'JOYSOUND');
     const modernDamOnly = appData.songMasters.filter(m => {
       if (!Array.isArray(m.compat) || !m.compat.length) return false;
@@ -1456,61 +1720,30 @@
       cls: 'green',
       title: '📡 対応機種（配信網）ポートフォリオ診断',
       badge: `全${appData.songMasters.length}曲分析`,
-      body: `全5機種対応の鉄板曲: <b>${allMachineCount}曲</b> / JOYSOUND限定曲: <b>${joyOnly.length}曲</b>${joyOnly.length ? `（${joyOnly.map(x => x.title).join('・')}）` : ''} / WAO!・Ai限定DAM曲: <b>${modernDamOnly.length}曲</b>${modernDamOnly.length ? `（${modernDamOnly.map(x => x.title).join('・')}）` : ''}<br><span style="color:#cbd5e1;">入室時に旧機種（STADIUM以前）へ案内された場合は、上の「最強セトリ自動編成」で対応曲だけ即抽出できます。</span>`
+      body: `全5機種対応: <b>${allMachineCount}曲</b> / JOYSOUND限定: <b>${joyOnly.length}曲</b>${joyOnly.length ? `（${joyOnly.map(x => x.title).join('・')}）` : ''} / WAO!・Ai限定DAM: <b>${modernDamOnly.length}曲</b>${modernDamOnly.length ? `（${modernDamOnly.map(x => x.title).join('・')}）` : ''}`
     });
 
-    // 2. 特殊表示・音域分析
-    const rhythmRuns = annotated.filter(s => s.rhythm === '走り寄り').length;
-    const rhythmDrags = annotated.filter(s => s.rhythm === 'タメ寄り').length;
-    const straightCount = annotated.filter(s => s.stabilityMood === 'まっすぐ寄り').length;
-    const vibStars = annotated.filter(s => s.vibStar > 0);
-    const avgVibStar = vibStars.length ? (vibStars.reduce((a, b) => a + b.vibStar, 0) / vibStars.length).toFixed(1) : null;
-    const ranges = [...new Set(annotated.filter(s => s.rangeLow || s.rangeHigh).map(s => `${s.rangeLow || '?'}〜${s.rangeHigh || '?'}`))];
+    const runs = ordered.filter(s => (s.rhythmIdx ?? 2) >= 3).length;
+    const drags = ordered.filter(s => (s.rhythmIdx ?? 2) <= 1).length;
+    const highStab = ordered.filter(s => (s.stabilityLevel ?? 4) >= 6).length;
+    const vibStars = ordered.filter(s => s.vibStar > 0);
+    const avgVib = vibStars.length ? (vibStars.reduce((a, b) => a + b.vibStar, 0) / vibStars.length).toFixed(1) : null;
 
     const specLines = [];
-    if (rhythmRuns || rhythmDrags) {
-      specLines.push(`リズム傾向: 走り寄り ${rhythmRuns}回 / タメ寄り ${rhythmDrags}回${rhythmRuns > rhythmDrags ? ' → 走り気味だと音程の入りも甘くなりやすいので拍の頭を落ち着かせると安定します。' : ''}`);
-    }
-    if (straightCount) {
-      specLines.push(`安定性: 「まっすぐ寄り」${straightCount}回記録（ストレートトーンが活きている状態）。`);
-    }
-    if (avgVibStar) {
-      specLines.push(`ビブラート★平均: ★${avgVibStar}（DX-Gの0.5刻み・各機種★評価を反映）。`);
-    }
-    if (ranges.length) {
-      specLines.push(`記録済み音域: ${ranges.join(' / ')}`);
-    }
-
+    if (runs || drags) specLines.push(`リズム傾向: 走り寄り ${runs}回 / タメ寄り ${drags}回`);
+    if (highStab) specLines.push(`安定性メーター高水準（Lv.6以上）: ${highStab}回`);
+    if (avgVib) specLines.push(`ビブラート★平均: ★${avgVib}`);
     if (specLines.length) {
       boxes.push({
         cls: 'cyan',
-        title: '⭐ 特殊表示・音域の傾向分析',
-        badge: '機種別反映',
-        body: specLines.join('<br>')
+        title: '⭐ メーター＆★評価バー傾向',
+        badge: `${ordered.length}件`,
+        body: specLines.join(' ／ ')
       });
     }
 
-    // 3. セトリ疲労
-    const early = annotated.filter(s => s.setOrder <= 2);
-    const mid = annotated.filter(s => s.setOrder >= 3 && s.setOrder <= 6);
-    const late = annotated.filter(s => s.setOrder >= 7);
-    const avgFn = arr => arr.length ? (arr.reduce((a, b) => a + b.score, 0) / arr.length).toFixed(3) : null;
-    const setParts = [];
-    if (avgFn(early)) setParts.push(`1〜2曲目: <b>${avgFn(early)}</b>`);
-    if (avgFn(mid)) setParts.push(`3〜6曲目: <b>${avgFn(mid)}</b>`);
-    if (avgFn(late)) setParts.push(`7曲目以降: <b>${avgFn(late)}</b>`);
-    if (setParts.length) {
-      boxes.push({
-        cls: '',
-        title: '🎤 セトリ順・喉疲労カーブ',
-        badge: `${annotated.length}歌唱`,
-        body: setParts.join(' / ')
-      });
-    }
-
-    // 4. 90点逆算
     const bestBySong = {};
-    annotated.forEach(s => {
+    ordered.forEach(s => {
       if (!bestBySong[s.title] || s.score > bestBySong[s.title].score) bestBySong[s.title] = s;
     });
     const near90 = Object.values(bestBySong)
@@ -1549,17 +1782,12 @@
     const tableEl = document.getElementById('cross-machine-table');
     const adviceEl = document.getElementById('cross-bridge-advice');
 
-    const songScores = appData.scores
-      .filter(s => s.title === songTitle)
-      .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-
+    const songScores = sortByDateTimeAsc(appData.scores.filter(s => s.title === songTitle));
     const machines = ['JOYSOUND', 'DAM_DXG', 'DAM_AI', 'DAM_HEART'];
     const bestByM = {};
     machines.forEach(m => {
       const list = songScores.filter(s => s.machine === m);
-      if (list.length) {
-        bestByM[m] = list.reduce((best, cur) => cur.score > best.score ? cur : best, list[0]);
-      }
+      if (list.length) bestByM[m] = list.reduce((best, cur) => cur.score > best.score ? cur : best, list[0]);
     });
 
     tableEl.innerHTML = `
@@ -1595,47 +1823,7 @@
 
     const master = appData.songMasters.find(m => m.title === songTitle);
     const compatList = master && Array.isArray(master.compat) && master.compat.length ? master.compat : COMPAT_OPTIONS;
-
-    const joyRec = bestByM['JOYSOUND'];
-    const damRec = bestByM['DAM_HEART'] || bestByM['DAM_AI'] || bestByM['DAM_DXG'];
-    let cards = [];
-
-    if (damRec && damRec.score >= 89.0 && compatList.includes('JOYSOUND')) {
-      const pure = calcPureScore(damRec.score, damRec.bonusVal);
-      cards.push({
-        title: `🔥 ${MACHINE_LABELS[damRec.machine]} (${damRec.score.toFixed(3)}点) → JOYSOUND 90点変換`,
-        items: [
-          `DAMで素点<b>${pure.toFixed(3)}点</b>の土台があるため、JOYSOUNDでは表現力ボーナスを乗せる立ち回りが有効です。`,
-          `A/Bメロとサビの音量差（抑揚）や語頭のしゃくりを意識すると90〜91点台を狙いやすくなります。`
-        ]
-      });
-    }
-
-    if (joyRec && compatList.some(c => c.startsWith('LIVE DAM'))) {
-      const pureJoy = calcPureScore(joyRec.score, joyRec.bonusVal);
-      const tips = [
-        `JOYSOUND総合 <b>${joyRec.score.toFixed(3)}点</b>（ボーナス +${(joyRec.bonusVal || 0).toFixed(3)} / 素点 <b>${pureJoy.toFixed(3)}点</b>）。`
-      ];
-      if (joyRec.pitch && joyRec.pitch < 86) {
-        tips.push(`DAMで90点に乗せるには音程 <b>${joyRec.pitch}% → 87%以上</b> が目安。低音の上ズレに注意。`);
-      }
-      if (joyRec.intonation && joyRec.intonation < 80) {
-        tips.push(`抑揚 <b>${joyRec.intonation}点 → 82点以上</b> を目指し、A/Bメロ1箇所で声量を落としてメリハリをつけましょう。`);
-      }
-      cards.push({
-        title: `🎯 JOYSOUND (${joyRec.score.toFixed(3)}点) → DAM 90点変換`,
-        items: tips
-      });
-    }
-
-    adviceEl.innerHTML = cards.length
-      ? cards.map(c => `
-          <div class="bridge-card">
-            <div class="bridge-head">${c.title}</div>
-            <div class="bridge-body"><ul class="bridge-list">${c.items.map(t => `<li>${t}</li>`).join('')}</ul></div>
-          </div>
-        `).join('')
-      : `<div class="bridge-card"><div class="bridge-body">対応機種（${compatList.join('・')}）に合わせた90点変換レシピをここに表示します。</div></div>`;
+    adviceEl.innerHTML = `<div class="bridge-card"><div class="bridge-body">対応機種タグ: <b>${compatList.join('・')}</b></div></div>`;
 
     const bestEl = document.getElementById('kpi-best');
     const pureBestEl = document.getElementById('kpi-pure-best');
@@ -1666,7 +1854,7 @@
     growthChartInstance = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: songScores.map(r => `${r.date.slice(5)}(${MACHINE_LABELS[r.machine] || r.machine})`),
+        labels: songScores.map(r => `${r.date.slice(5)}${r.time ? ' ' + r.time : ''}(${MACHINE_LABELS[r.machine] || r.machine})`),
         datasets: [
           {
             label: '総合得点',
@@ -1722,7 +1910,7 @@
     }
 
     el.innerHTML = dates.map(d => {
-      const list = grouped[d];
+      const list = sortByDateTimeAsc(grouped[d]);
       const maxS = Math.max(...list.map(x => x.score));
       const avgS = list.reduce((a, b) => a + b.score, 0) / list.length;
       const avgPure = list.reduce((a, b) => a + calcPureScore(b.score, b.bonusVal), 0) / list.length;
@@ -1750,9 +1938,9 @@
     const listEl = document.getElementById('history-list');
     const keyword = document.getElementById('history-filter').value.trim().toLowerCase();
 
-    const annotated = annotateSetlistOrder(appData.scores);
+    const asc = sortByDateTimeAsc(appData.scores);
     const lastMap = {};
-    const enriched = annotated.map(item => {
+    const enriched = asc.map(item => {
       const mapKey = `${item.machine}__${item.title}`;
       const prevScore = lastMap[mapKey];
       const diff = prevScore !== undefined ? item.score - prevScore : null;
@@ -1760,30 +1948,39 @@
       return { ...item, diff };
     });
 
-    const desc = enriched.reverse().filter(item =>
+    const sortedForDisplay = enriched.sort((a, b) => {
+      const dCmp = (b.date || '').localeCompare(a.date || '');
+      if (dCmp !== 0) return dCmp;
+      const ta = a.time || '99:99';
+      const tb = b.time || '99:99';
+      const tCmp = ta.localeCompare(tb);
+      if (tCmp !== 0) return tCmp;
+      return b.id - a.id;
+    }).filter(item =>
       !keyword ||
       item.title.toLowerCase().includes(keyword) ||
+      (item.time || '').includes(keyword) ||
       (MACHINE_LABELS[item.machine] || '').toLowerCase().includes(keyword) ||
       item.role.toLowerCase().includes(keyword) ||
-      (item.rhythm && item.rhythm.toLowerCase().includes(keyword)) ||
       (item.analysisReport && item.analysisReport.toLowerCase().includes(keyword)) ||
       (item.memo && item.memo.toLowerCase().includes(keyword))
     );
 
-    document.getElementById('total-count').textContent = `全${desc.length}件`;
+    document.getElementById('total-count').textContent = `全${sortedForDisplay.length}件`;
 
-    if (!desc.length) {
+    if (!sortedForDisplay.length) {
       listEl.innerHTML = '<p style="color:var(--muted); font-size:0.84rem;">記録がありません。</p>';
       return;
     }
 
-    listEl.innerHTML = desc.map(item => {
+    listEl.innerHTML = sortedForDisplay.map(item => {
       const pure = calcPureScore(item.score, item.bonusVal);
       const diffHtml = item.diff !== null
         ? `<span class="${item.diff >= 0 ? 'diff-plus' : 'diff-minus'}" style="font-size:0.78rem;">(${item.diff >= 0 ? '+' : ''}${item.diff.toFixed(3)})</span>`
         : `<span style="font-size:0.72rem; color:var(--muted);">(初回)</span>`;
 
-      let pills = [`<span class="pill setlist">第${item.setOrder}曲・${item.setPhase}</span>`];
+      let pills = [];
+      if (item.time) pills.push(`<span class="pill time-tag">🕒 ${item.time}</span>`);
       if (item.bonusVal > 0) pills.push(`<span class="pill" style="border-color:rgba(56,189,248,0.45); color:#7dd3fc;">素点 ${pure.toFixed(3)} (+${item.bonusVal.toFixed(3)})</span>`);
       if (item.pitch !== null && item.pitch !== undefined) pills.push(`<span class="pill">音程 ${item.pitch}%</span>`);
       if (item.exp !== null && item.exp !== undefined) pills.push(`<span class="pill">表現 ${item.exp}</span>`);
@@ -1798,10 +1995,14 @@
       if (item.hammering) techList.push(`ハンマリング${item.hammering}`);
       if (techList.length) pills.push(`<span class="pill">${techList.join(' / ')}</span>`);
 
-      if (item.vibStar > 0) pills.push(`<span class="pill">ビブ★${item.vibStar}</span>`);
-      if (item.longStar > 0) pills.push(`<span class="pill">ロンギ★${item.longStar}</span>`);
-      if (item.rhythm && item.rhythm !== 'バランス') pills.push(`<span class="pill">リズム:${item.rhythm}</span>`);
-      if (item.stabilityMood && item.stabilityMood !== '中間') pills.push(`<span class="pill">${item.stabilityMood}</span>`);
+      if (item.vibStar > 0) pills.push(`<span class="pill">ビブ★${item.vibStar.toFixed(1)}</span>`);
+      if (item.longStar > 0) pills.push(`<span class="pill">ロンギ★${item.longStar.toFixed(1)}</span>`);
+      if (typeof item.rhythmIdx === 'number' && item.rhythmIdx !== 2) {
+        pills.push(`<span class="pill">リズム:${RHYTHM_NAMES[item.rhythmIdx]}</span>`);
+      }
+      if (typeof item.stabilityLevel === 'number') {
+        pills.push(`<span class="pill">安定Lv.${item.stabilityLevel}/8</span>`);
+      }
       if (item.rangeLow || item.rangeHigh) pills.push(`<span class="pill">音域:${item.rangeLow || '?'}〜${item.rangeHigh || '?'}</span>`);
       if (item.vibCount !== null && item.vibCount !== undefined) {
         const warn = item.vibCount > 15 ? 'warn' : '';
@@ -1820,7 +2021,7 @@
               <span style="font-size:0.75rem; color:var(--muted);">[${item.key}]</span>
               <span class="tag ${getRoleTagClass(item.role)}">${item.role}</span>
             </div>
-            <div class="meta-line">${item.date} ${item.artist ? '・' + item.artist : ''}</div>
+            <div class="meta-line">${item.date}${item.time ? ' ' + item.time : ''} ${item.artist ? '・' + item.artist : ''}</div>
             <div class="detail-pills">${pills.join('')}</div>
             ${item.analysisReport ? `<div style="font-size:0.75rem; color:#7dd3fc; margin-top:4px;">📊 レポート: ${item.analysisReport}</div>` : ''}
             ${item.memo ? `<div style="font-size:0.76rem; color:#e2e8f0; margin-top:4px; white-space:pre-line;">📝 ${item.memo}</div>` : ''}
@@ -1963,7 +2164,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `karaoke-chou-bunseki-88-v10-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `karaoke-chou-bunseki-88-v12.5-${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -2011,7 +2212,7 @@
     const prevSelected = crossSelect.value;
     crossSelect.innerHTML = titles.map(t => `<option value="${t}">${t}</option>`).join('');
     if (titles.includes(prevSelected)) crossSelect.value = prevSelected;
-    else if (titles.includes('未来コネクション')) crossSelect.value = '未来コネクション';
+    else if (titles.includes('キミの冒険')) crossSelect.value = 'キミの冒険';
 
     renderHistory();
     renderSongMasters();
